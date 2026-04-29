@@ -1,0 +1,101 @@
+{
+  "customers": [
+    {
+      "name": "A 客户",
+      "industry": "智能制造",
+      "owner": "销售一组 / 林晨",
+      "contract_end_date": "2026-06-30",
+      "renewal_stage": "评估中",
+      "arr": 860000,
+      "health_score": 62,
+      "last_contact_days": 12,
+      "key_contacts": ["王总", "赵经理"],
+      "notes": "客户近期关注系统稳定性和售后响应速度，采购负责人要求补充 ROI 说明。"
+    },
+    {
+      "name": "B 客户",
+      "industry": "零售连锁",
+      "owner": "销售二组 / 周然",
+      "contract_end_date": "2026-09-15",
+      "renewal_stage": "高意向续约",
+      "arr": 420000,
+      "health_score": 84,
+      "last_contact_days": 5,
+      "key_contacts": ["陈总", "刘经理"],
+      "notes": "客户增长稳定，正在评估增购门店数据分析模块。"
+    },
+    {
+      "name": "青云科技",
+      "industry": "SaaS",
+      "owner": "客户成功 / 许安",
+      "contract_end_date": "2026-05-20",
+      "renewal_stage": "存在价格异议",
+      "arr": 520000,
+      "health_score": 58,
+      "last_contact_days": 18,
+      "key_contacts": ["李 CTO", "高经理"],
+      "notes": "客户希望降低套餐费用，但核心团队仍然高频使用。"
+    }
+  ],
+  "tickets": [
+    {"customer": "A 客户", "severity": "P1", "status": "closed", "created_at": "2026-04-05", "topic": "接口同步延迟"},
+    {"customer": "A 客户", "severity": "P2", "status": "open", "created_at": "2026-04-16", "topic": "报表导出偶发失败"},
+    {"customer": "A 客户", "severity": "P3", "status": "closed", "created_at": "2026-04-19", "topic": "权限配置咨询"},
+    {"customer": "B 客户", "severity": "P3", "status": "closed", "created_at": "2026-04-12", "topic": "新增账号"},
+    {"customer": "青云科技", "severity": "P2", "status": "open", "created_at": "2026-04-20", "topic": "API 调用限额"}
+  ],
+  "usage_metrics": [
+    {"customer": "A 客户", "period": "2026-02", "active_users": 142, "weekly_sessions": 980, "core_feature_usage": 0.76},
+    {"customer": "A 客户", "period": "2026-03", "active_users": 127, "weekly_sessions": 810, "core_feature_usage": 0.64},
+    {"customer": "A 客户", "period": "2026-04", "active_users": 103, "weekly_sessions": 620, "core_feature_usage": 0.51},
+    {"customer": "B 客户", "period": "2026-02", "active_users": 88, "weekly_sessions": 410, "core_feature_usage": 0.72},
+    {"customer": "B 客户", "period": "2026-03", "active_users": 93, "weekly_sessions": 466, "core_feature_usage": 0.79},
+    {"customer": "B 客户", "period": "2026-04", "active_users": 101, "weekly_sessions": 530, "core_feature_usage": 0.83},
+    {"customer": "青云科技", "period": "2026-02", "active_users": 52, "weekly_sessions": 320, "core_feature_usage": 0.68},
+    {"customer": "青云科技", "period": "2026-03", "active_users": 49, "weekly_sessions": 301, "core_feature_usage": 0.65},
+    {"customer": "青云科技", "period": "2026-04", "active_users": 45, "weekly_sessions": 260, "core_feature_usage": 0.57}
+  ],
+  "payments": [
+    {"customer": "A 客户", "invoice_month": "2026-03", "amount": 72000, "status": "paid", "days_overdue": 0},
+    {"customer": "A 客户", "invoice_month": "2026-04", "amount": 72000, "status": "pending", "days_overdue": 9},
+    {"customer": "B 客户", "invoice_month": "2026-04", "amount": 35000, "status": "paid", "days_overdue": 0},
+    {"customer": "青云科技", "invoice_month": "2026-04", "amount": 43000, "status": "pending", "days_overdue": 15}
+  ],
+  "projects": [
+    {
+      "name": "CRM升级项目",
+      "owner": "项目经理 / 唐宁",
+      "status": "yellow",
+      "progress": 0.68,
+      "completed_tasks": 27,
+      "open_tasks": 11,
+      "blocked_tasks": 3,
+      "risks": ["历史数据清洗延期", "销售一线培训资源不足", "API 联调窗口较紧"],
+      "next_week_plan": ["完成权限模型验收", "启动华东销售团队培训", "补齐数据迁移回滚预案"]
+    },
+    {
+      "name": "数据看板重构",
+      "owner": "数据平台 / 何雨",
+      "status": "green",
+      "progress": 0.81,
+      "completed_tasks": 35,
+      "open_tasks": 7,
+      "blocked_tasks": 0,
+      "risks": ["部分历史指标口径待业务确认"],
+      "next_week_plan": ["灰度开放新看板", "完成指标字典更新"]
+    }
+  ],
+  "marketing_channels": [
+    {"channel": "官网自然流量", "leads": 1280, "mql": 310, "sql": 92, "won": 18},
+    {"channel": "内容白皮书", "leads": 760, "mql": 214, "sql": 71, "won": 11},
+    {"channel": "线下活动", "leads": 420, "mql": 168, "sql": 82, "won": 19},
+    {"channel": "合作伙伴", "leads": 530, "mql": 141, "sql": 61, "won": 16}
+  ],
+  "user_feedback": [
+    {"date": "2026-04-04", "segment": "企业版", "topic": "报表导出速度", "sentiment": "negative", "count": 21},
+    {"date": "2026-04-10", "segment": "企业版", "topic": "权限配置复杂", "sentiment": "negative", "count": 17},
+    {"date": "2026-04-13", "segment": "专业版", "topic": "移动端审批", "sentiment": "positive", "count": 12},
+    {"date": "2026-04-18", "segment": "企业版", "topic": "API 限额不清晰", "sentiment": "negative", "count": 9},
+    {"date": "2026-04-22", "segment": "专业版", "topic": "仪表盘加载", "sentiment": "negative", "count": 15}
+  ]
+}

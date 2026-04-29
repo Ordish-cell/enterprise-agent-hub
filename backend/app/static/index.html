@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>企业多 Agent 工作流中枢</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #182033;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --primary: #335cff;
+      --primary-dark: #2448d8;
+      --good: #0f9f6e;
+      --warn: #d98a00;
+      --bad: #d92d20;
+      --code: #101828;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      padding: 28px 36px;
+      background: linear-gradient(135deg, #172554, #335cff);
+      color: white;
+    }
+    header h1 { margin: 0 0 8px; font-size: 30px; }
+    header p { margin: 0; opacity: .88; max-width: 920px; }
+    main {
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 18px;
+      padding: 20px;
+      max-width: 1440px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(16, 24, 40, .05);
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 18px; }
+    .section { margin-bottom: 18px; }
+    textarea, input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      background: white;
+      color: var(--text);
+    }
+    textarea { min-height: 154px; resize: vertical; line-height: 1.5; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--primary-dark); }
+    button.secondary { background: #eef2ff; color: #263b96; }
+    button.secondary:hover { background: #dfe6ff; }
+    button.danger { background: #fee4e2; color: var(--bad); }
+    button.danger:hover { background: #fecdca; }
+    .row { display: flex; gap: 10px; align-items: center; }
+    .row > * { flex: 1; }
+    .small { font-size: 12px; color: var(--muted); }
+    .prompt-list { display: grid; gap: 8px; }
+    .prompt-pill {
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      padding: 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .prompt-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .result-grid { display: grid; grid-template-columns: 1fr 360px; gap: 18px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #f2f4f7;
+      color: #344054;
+    }
+    .status.approved { background: #d1fadf; color: #027a48; }
+    .status.needs_revision, .status.rejected { background: #fee4e2; color: #b42318; }
+    .status.pending_human_approval { background: #fef0c7; color: #b54708; }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      background: #101828;
+      color: #f2f4f7;
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.55;
+      overflow: auto;
+      max-height: 620px;
+    }
+    .markdown {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      background: #fcfcfd;
+      line-height: 1.75;
+      min-height: 420px;
+    }
+    .markdown h1, .markdown h2, .markdown h3 { margin-top: 14px; }
+    .markdown h1 { font-size: 24px; }
+    .markdown h2 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .markdown ul { padding-left: 22px; }
+    .side-list { display: grid; gap: 10px; }
+    .mini-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .mini-card b { display: block; margin-bottom: 4px; }
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .task-item:hover { color: var(--primary); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab { background: #f2f4f7; color: #344054; }
+    .tab.active { background: var(--primary); color: #fff; }
+    @media (max-width: 1040px) {
+      main, .result-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>企业多 Agent 工作流中枢</h1>
+    <p>自然语言目标 → 意图识别 → 任务规划 → RAG 检索 → 工具调用 → 报告生成 → 审查 Agent → 人工确认 → 审计留痕</p>
+  </header>
+
+  <main>
+    <aside class="card">
+      <div class="section">
+        <h2>创建任务</h2>
+        <label for="prompt">输入自然语言需求</label>
+        <textarea id="prompt">帮我分析 A 客户的续约风险，并生成一份明天销售会议可以用的沟通材料。</textarea>
+        <div class="row" style="margin-top:10px">
+          <button onclick="runTask()">运行多 Agent 工作流</button>
+          <button class="secondary" onclick="seedDocs()">写入样例知识库</button>
+        </div>
+        <p class="small">默认使用 Mock LLM 和样例业务数据；在 .env 配置 API Key 后可切换真实大模型。</p>
+      </div>
+
+      <div class="section">
+        <h2>样例 Prompt</h2>
+        <div id="promptList" class="prompt-list"></div>
+      </div>
+
+      <div class="section">
+        <h2>上传知识库文档</h2>
+        <label>部门权限</label>
+        <select id="department">
+          <option value="public">public</option>
+          <option value="sales">sales</option>
+          <option value="pm">pm</option>
+          <option value="product">product</option>
+        </select>
+        <label style="margin-top:8px">文件</label>
+        <input type="file" id="fileInput" />
+        <button class="secondary" style="margin-top:10px;width:100%" onclick="uploadDoc()">上传并索引</button>
+      </div>
+
+      <div class="section">
+        <h2>最近任务</h2>
+        <div id="taskList"></div>
+      </div>
+    </aside>
+
+    <section class="card">
+      <div class="row" style="align-items:flex-start">
+        <div>
+          <h2 id="resultTitle">工作流结果</h2>
+          <span id="statusBadge" class="status">等待运行</span>
+        </div>
+        <div class="row" style="max-width:300px">
+          <button class="secondary" onclick="approveTask()">人工确认</button>
+          <button class="danger" onclick="rejectTask()">驳回</button>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-top:16px">
+        <button id="tabReport" class="tab active" onclick="switchTab('report')">报告</button>
+        <button id="tabTrace" class="tab" onclick="switchTab('trace')">执行轨迹</button>
+        <button id="tabReview" class="tab" onclick="switchTab('review')">审查</button>
+      </div>
+
+      <div id="reportPanel" class="result-grid">
+        <div id="markdown" class="markdown">还没有结果。点击左侧按钮运行一个工作流。</div>
+        <div>
+          <h2>引用来源</h2>
+          <div id="citations" class="side-list"></div>
+          <h2 style="margin-top:18px">行动项</h2>
+          <div id="actions" class="side-list"></div>
+        </div>
+      </div>
+
+      <div id="tracePanel" style="display:none">
+        <pre id="traceJson">{}</pre>
+      </div>
+
+      <div id="reviewPanel" style="display:none">
+        <pre id="reviewJson">{}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let currentTask = null;
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function markdownToHtml(md) {
+      let html = escapeHtml(md || '');
+      html = html.replace(/^# (.*)$/gm, '<h1>$1</h1>');
+      html = html.replace(/^## (.*)$/gm, '<h2>$1</h2>');
+      html = html.replace(/^### (.*)$/gm, '<h3>$1</h3>');
+      html = html.replace(/^\- (.*)$/gm, '<li>$1</li>');
+      html = html.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+      html = html.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      html = html.replace(/\n/g, '<br/>');
+      return html;
+    }
+
+    async function api(path, options = {}) {
+      const resp = await fetch(path, {
+        headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+        ...options,
+      });
+      if (!resp.ok) {
+        const text = await resp.text();
+        throw new Error(text || resp.statusText);
+      }
+      return resp.json();
+    }
+
+    async function runTask() {
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return alert('请输入任务需求');
+      setLoading('运行中：Agent 正在规划、检索、调用工具和审查...');
+      try {
+        const data = await api('/api/tasks/run', {
+          method: 'POST',
+          body: JSON.stringify({ prompt }),
+        });
+        currentTask = data.task;
+        renderTask(currentTask);
+        loadTasks();
+      } catch (err) {
+        alert('运行失败：' + err.message);
+      }
+    }
+
+    function setLoading(text) {
+      document.getElementById('resultTitle').textContent = text;
+      document.getElementById('statusBadge').textContent = 'running';
+      document.getElementById('statusBadge').className = 'status';
+      document.getElementById('markdown').innerHTML = '正在执行，请稍候...';
+    }
+
+    function renderTask(task) {
+      currentTask = task;
+      const output = task.output || {};
+      document.getElementById('resultTitle').textContent = output.title || `任务 #${task.id}`;
+      const badge = document.getElementById('statusBadge');
+      badge.textContent = task.status;
+      badge.className = 'status ' + task.status;
+      document.getElementById('markdown').innerHTML = markdownToHtml(output.markdown || '无输出');
+
+      const citations = output.citations || [];
+      document.getElementById('citations').innerHTML = citations.length ? citations.map(item => `
+        <div class="mini-card">
+          <b>${escapeHtml(item.citation_id)} · ${escapeHtml(item.document_title)}</b>
+          <span>${escapeHtml(item.snippet)}</span>
+        </div>`).join('') : '<p class="small">暂无引用</p>';
+
+      const actions = output.action_items || [];
+      document.getElementById('actions').innerHTML = actions.length ? actions.map(item => `
+        <div class="mini-card">
+          <b>${escapeHtml(item.owner || '未指定')}</b>
+          <span>${escapeHtml(item.action || '')}</span><br/>
+          <span class="small">截止：${escapeHtml(item.due || '待定')}</span>
+        </div>`).join('') : '<p class="small">暂无行动项</p>';
+
+      document.getElementById('traceJson').textContent = JSON.stringify({
+        intent: task.intent,
+        plan: task.plan,
+        retrieval: task.retrieval,
+        tool_results: task.tool_results,
+      }, null, 2);
+      document.getElementById('reviewJson').textContent = JSON.stringify(task.review || {}, null, 2);
+    }
+
+    async function approveTask() {
+      if (!currentTask) return alert('请先运行或选择任务');
+      const data = await api(`/api/tasks/${currentTask.id}/approve`, {
+        method: 'POST',
+        body: JSON.stringify({ comment: '前端人工确认通过' }),
+      });
+      renderTask(data.task);
+      loadTasks();
+    }
+
+    async function rejectTask() {
+      if (!currentTask) return alert('请先运行或选择任务');
+      const reason = prompt('请输入驳回原因：', '需要补充更多来源或修正结论');
+      if (!reason) return;
+      const data = await api(`/api/tasks/${currentTask.id}/reject`, {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      });
+      renderTask(data.task);
+      loadTasks();
+    }
+
+    async function seedDocs() {
+      const data = await api('/api/documents/seed', { method: 'POST' });
+      alert(`已写入 ${data.items.length} 份样例文档。如果之前已经写入过，数量可能为 0。`);
+    }
+
+    async function uploadDoc() {
+      const input = document.getElementById('fileInput');
+      if (!input.files.length) return alert('请选择文件');
+      const form = new FormData();
+      form.append('file', input.files[0]);
+      form.append('department', document.getElementById('department').value);
+      form.append('source_type', 'upload');
+      const resp = await fetch('/api/documents/upload', { method: 'POST', body: form });
+      if (!resp.ok) return alert('上传失败：' + await resp.text());
+      const data = await resp.json();
+      alert(`已索引文档：${data.document.title}`);
+    }
+
+    async function loadPrompts() {
+      const data = await api('/api/sample/prompts');
+      document.getElementById('promptList').innerHTML = data.items.map(item => `
+        <div class="prompt-pill" onclick="pickPrompt(this)">${escapeHtml(item)}</div>`).join('');
+    }
+
+    function pickPrompt(el) {
+      document.getElementById('prompt').value = el.textContent;
+    }
+
+    async function loadTasks() {
+      const data = await api('/api/tasks');
+      document.getElementById('taskList').innerHTML = data.items.slice(0, 8).map(item => `
+        <div class="task-item" onclick="loadTask(${item.id})">
+          <span>#${item.id} ${escapeHtml(item.output?.title || item.task_type)}</span>
+          <span class="small">${escapeHtml(item.status)}</span>
+        </div>`).join('') || '<p class="small">暂无任务</p>';
+    }
+
+    async function loadTask(id) {
+      const data = await api(`/api/tasks/${id}`);
+      renderTask(data.task);
+    }
+
+    function switchTab(name) {
+      for (const tab of ['report', 'trace', 'review']) {
+        document.getElementById(tab + 'Panel').style.display = tab === name ? (tab === 'report' ? 'grid' : 'block') : 'none';
+        document.getElementById('tab' + tab[0].toUpperCase() + tab.slice(1)).classList.toggle('active', tab === name);
+      }
+    }
+
+    loadPrompts();
+    loadTasks();
+  </script>
+</body>
+</html>

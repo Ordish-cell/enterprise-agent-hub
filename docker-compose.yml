@@ -1,0 +1,11 @@
+services:
+  agent-hub:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env.example
+    volumes:
+      - agent_hub_data:/app/.data
+volumes:
+  agent_hub_data:
